@@ -8,7 +8,15 @@
 
 用 Swift 和 AppKit 实现的离线网络实验模拟器。可以自己摆设备、接线、输入命令并保存为 INI，也可以打开内置接线图，对比改变一条链路或一条规则前后的实际回显。程序启动后显示经典画板，按 **⌘L** 进入分阶段练习。
 
-![公开版中载入的综合网络实验](Docs/topology.png)
+## 界面预览
+
+**多分支网络**　软件实验 12 的起始拓扑。点击下方截图可查看原图。
+
+![六台路由器、六台交换机和八台主机组成的多分支网络](Docs/topology.png)
+
+| Switch C · 查看 802.1Q 干线 | PIX 525 · 查看地址映射和访问规则 |
+| :---: | :---: |
+| [<img src="Docs/vlan-trunk.png" width="440" alt="交换机 C 的 F0/3 和 F0/6 接口均已启用 802.1Q 干线">](Docs/vlan-trunk.png) | [<img src="Docs/pix-policy.png" width="440" alt="PIX 防火墙终端显示静态映射、动态地址池、ACL 101 和路由表">](Docs/pix-policy.png) |
 
 ## 构建和启动
 
@@ -25,8 +33,12 @@ open "RouteSim Classic.app"
 
 1. 选择 macOS 菜单栏「课程实验 → 基本实验 1–12 → 02 地址与管理会话」。该入口打开接好线的空配置拓扑和本节说明。载入前请保存手动修改。
 2. 双击 Host A，逐行输入 `root`、`linux` 和 `ifconfig eth0 10.0.0.1 netmask 255.255.255.0 up`。双击 Host B，按相同步骤使用 `10.0.0.2`。
-3. 在 Host A 运行 `ping 10.0.0.2`，应收到四次回复。单击交换机的 F0/6 断开 B，再次测试应丢失全部回复。点 F0/6 后点 Host B 即可重接。
+3. 在 Host A 运行 `ping 10.0.0.2`，应收到 4 次回复。单击交换机 F0/6 断开 Host B，再测应收到 0 次回复。依次单击 F0/6 和 Host B 重新接线，第三次运行同一命令，应恢复到 4 次回复。
 4. 按 **⌘S** 保存，按 **⌘O** 打开文件，或拖动 INI 到画板上。重新打开后需登录设备。按 **⇧⌘S** 将当前拓扑、终端或课程窗口的可见内容保存为 PNG。
+
+| Host A 和 Host B 接入同一台交换机 | Host A · 接通、断开、重接后的三次 ping |
+| :---: | :---: |
+| [<img src="Docs/first-network.png" width="440" alt="Host A 和 Host B 分别连接 Switch A 的 F0/3 和 F0/6">](Docs/first-network.png) | [<img src="Docs/ping-recovery.png" width="440" alt="PCA 向 10.0.0.2 连续进行三次测试，丢包率依次为 0%、100%、0%">](Docs/ping-recovery.png) |
 
 单击两个设备端口即可接线。主机作为终点时先点交换机或路由器的端口，再点主机机身。按 Esc 取消接线。拖动机身移动设备，右击删除。终端支持逐行粘贴、方向键历史、Tab 补全、`?` 帮助及 Ctrl+Z 退出配置。按 ⌘1 回到拓扑，⌘F 查找文本，⌘P 打印。
 
@@ -39,6 +51,12 @@ open "RouteSim Classic.app"
 | 课程实验 → 补充实验操作示例 | 查看另外 14 节的[设备命令和检查回显](Resources/Walkthroughs)，保留当前画板。 |
 
 课程面板中的「只摆设备」适合从接线开始练习。「本步起点」从零重放先前的操作，供你独立完成当前阶段。两项操作都会替换当前网络。「应用接线」保留已有配置，按本阶段重新连线。手动输入操作命令后选择「只做验证」，或者从本步起点选「运行本步」完成演示。涉及 NAT 的测试可能产生新的转换记录。
+
+以课程实验 11「链路聚合」第 02 步为例，断开第一条链路后，交换机仍可通过 F0/2 转发。运行本步后，能看到 `Port-channel5 is up`，交换机和路由器双向 ping 均成功。
+
+| 步骤 · 核对接线和验证命令 | 本次结果 · 5 项检查全部通过 |
+| :---: | :---: |
+| [<img src="Docs/aggregation-steps.png" width="440" alt="链路聚合实验仅保留 SWA F0/2 到 ROA F0/1 的接线">](Docs/aggregation-steps.png) | [<img src="Docs/aggregation-results.png" width="440" alt="Port-channel 5 保持工作，交换机与路由器双向探测各收到 5 次回复">](Docs/aggregation-results.png) |
 
 ## 保存和评分
 
