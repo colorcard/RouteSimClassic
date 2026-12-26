@@ -1,0 +1,47 @@
+实验 24　PPP 串行链路
+
+让 PPP 两端使用不同的 CHAP 实验口令，确认链路无法通信。只修正口令后再测。
+
+从「课程实验」按软件编号载入实验 24，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  ROA S0/0　—　ROB S0/0
+
+【ROA】
+  enable
+  conf t
+  hostname West
+  username East password demo-only
+  int s0/0
+  clock rate 64000
+  encap ppp
+  ppp authentication chap
+  ip address 172.19.1.1 255.255.255.252
+  no shut
+  end
+
+【ROB】
+  enable
+  conf t
+  hostname East
+  username West password different
+  int s0/0
+  encap ppp
+  ppp authentication chap
+  ip address 172.19.1.2 255.255.255.252
+  no shut
+  end
+
+【ROA】
+  ping 172.19.1.2
+  [检查回显] Success rate is 0 percent (0/5)
+
+【ROB】
+  conf t
+  username West password demo-only
+  end
+
+【ROA】
+  ping 172.19.1.2
+  [检查回显] Success rate is 100 percent (5/5)

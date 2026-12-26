@@ -1,0 +1,45 @@
+实验 01　初始化、主机名与口令
+
+保存启动配置后临时改名，重启并输入实验口令。两台设备都应恢复保存时的名称。
+
+从「课程实验」按软件编号载入实验 1，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  无需连线
+
+【ROA】
+  enable
+  conf t
+  hostname Edge
+  enable secret test-only
+  end
+  copy run start
+  [检查回显] [OK]
+  conf t
+  hostname Temporary
+  end
+  reload
+  [检查回显] loading IOS ...
+  [直接按回车]
+  enable
+  test-only
+  [检查提示符] Edge#
+
+【SWA】
+  enable
+  conf t
+  hostname Access
+  enable secret test-only
+  end
+  copy run start
+  [检查回显] [OK]
+  conf t
+  hostname Temporary
+  end
+  reload
+  [检查回显] loading IOS ...
+  [直接按回车]
+  enable
+  test-only
+  [检查提示符] Access#

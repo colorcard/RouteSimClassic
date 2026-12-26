@@ -1,0 +1,33 @@
+实验 04　路由器镜像传输
+
+先从控制台模拟传输镜像，再经网口从 PCA 下载。用 dir flash: 检查文件名，模拟器不会读取真实镜像。
+
+从「课程实验」按软件编号载入实验 4，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  PCA　—　ROA F0/0
+  PCB　—　ROA console
+
+【ROA】
+  [按 Control+B 进入引导模式]
+  copy xmodem:training.bin flash:serial.bin
+  [检查回显] ok!
+
+【PCA】
+  root
+  linux
+  ifconfig eth0 192.168.30.8 netmask 255.255.255.0
+
+【ROA】
+  IP_ADDRESS=192.168.30.1
+  IP_SUBNET_MASK=255.255.255.0
+  TFTP_FILE=network.bin
+  TFTP_SERVER=192.168.30.8
+  tftpdnld
+  [检查回显] ok!
+  boot
+  [检查回显] loading IOS ...
+  enable
+  dir flash:
+  [检查回显] network.bin

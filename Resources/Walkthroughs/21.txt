@@ -1,0 +1,82 @@
+实验 21　OSPF 点到点连接
+
+检查 OSPF 的下一跳。停用 A 到 B 的直连链路后，去往 B 回环接口的流量应当改经 C 转发。
+
+从「课程实验」按软件编号载入实验 21，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  ROA S0/0　—　ROB S0/0
+  ROA S0/1　—　ROC S0/1
+  ROB S0/1　—　ROC S0/0
+
+【ROA】
+  enable
+  conf t
+  ip routing
+  int loopback0
+  ip address 10.1.0.1 255.255.255.0
+  int s0/0
+  clock rate 64000
+  ip address 172.16.12.1 255.255.255.0
+  no shut
+  int s0/1
+  clock rate 64000
+  ip address 172.16.13.1 255.255.255.0
+  no shut
+  exit
+  router ospf 1
+  network 172.16.0.0 0.0.255.255 area 0
+  network 10.1.0.1 0.0.0.0 area 0
+  end
+
+【ROB】
+  enable
+  conf t
+  ip routing
+  int loopback0
+  ip address 10.2.0.1 255.255.255.0
+  int s0/0
+  ip address 172.16.12.2 255.255.255.0
+  no shut
+  int s0/1
+  clock rate 64000
+  ip address 172.16.23.2 255.255.255.0
+  no shut
+  exit
+  router ospf 2
+  network 172.16.0.0 0.0.255.255 area 0
+  network 10.2.0.1 0.0.0.0 area 0
+  end
+
+【ROC】
+  enable
+  conf t
+  ip routing
+  int loopback0
+  ip address 10.3.0.1 255.255.255.0
+  int s0/1
+  ip address 172.16.13.3 255.255.255.0
+  no shut
+  int s0/0
+  ip address 172.16.23.3 255.255.255.0
+  no shut
+  exit
+  router ospf 3
+  network 172.16.0.0 0.0.255.255 area 0
+  network 10.3.0.1 0.0.0.0 area 0
+  end
+
+【ROA】
+  show ip route ospf
+  [检查回显] O   10.2.0.0/24   [110/2]  via  172.16.12.2
+  ping 10.2.0.1
+  [检查回显] Success rate is 100 percent (5/5)
+  conf t
+  int s0/0
+  shutdown
+  end
+  show ip route ospf
+  [检查回显] O   10.2.0.0/24   [110/3]  via  172.16.13.3
+  ping 10.2.0.1
+  [检查回显] Success rate is 100 percent (5/5)

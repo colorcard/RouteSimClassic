@@ -1,0 +1,49 @@
+实验 26　点到点虚电路
+
+图中的两端代表一条虚电路。先检查 PVC 状态并测试连通性，再改变 C 侧 LMI 类型。
+
+从「课程实验」按软件编号载入实验 26，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  ROA S0/0　—　ROC S0/1
+
+【ROA】
+  enable
+  conf t
+  int s0/0
+  encap frame-relay
+  frame-relay lmi-type cisco
+  ip address 172.21.0.1 255.255.255.252
+  frame-relay interface-dlci 100
+  exit
+  no shut
+  end
+
+【ROC】
+  enable
+  conf t
+  int s0/1
+  encap frame-relay
+  frame-relay lmi-type cisco
+  ip address 172.21.0.2 255.255.255.252
+  frame-relay interface-dlci 200
+  exit
+  no shut
+  end
+
+【ROA】
+  show frame pvc
+  [检查回显] DLCI = 100, PVC STATUS = ACTIVE, INTERFACE = Serial0/0
+  ping 172.21.0.2
+  [检查回显] Success rate is 100 percent (5/5)
+
+【ROC】
+  conf t
+  int s0/1
+  frame-relay lmi-type ansi
+  end
+
+【ROA】
+  ping 172.21.0.2
+  [检查回显] Success rate is 0 percent (0/5)

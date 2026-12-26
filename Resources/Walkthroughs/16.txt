@@ -1,0 +1,68 @@
+实验 16　交换机间的端口聚合
+
+把四条链路加入同一 LACP 通道。先停用三条，再停用最后一条，观察另一台交换机的管理地址是否可达。
+
+从「课程实验」按软件编号载入实验 16，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  SWA F0/3　—　SWB F0/3
+  SWA F0/4　—　SWB F0/4
+  SWA F0/5　—　SWB F0/5
+  SWA F0/6　—　SWB F0/6
+
+【SWA】
+  enable
+  conf t
+  int vlan 1
+  ip address 192.168.90.1 255.255.255.0
+  no shut
+  end
+  conf t
+  int range f0/3 -6
+  channel-protocol lacp
+  channel-group 8 mode active
+  [检查回显] Creating a port-channel interface Port-channel 8
+  no shut
+  end
+
+【SWB】
+  enable
+  conf t
+  int vlan 1
+  ip address 192.168.90.2 255.255.255.0
+  no shut
+  end
+  conf t
+  int range f0/3 -6
+  channel-protocol lacp
+  channel-group 8 mode active
+  [检查回显] Creating a port-channel interface Port-channel 8
+  no shut
+  end
+
+【SWA】
+  show etherchannel summary
+  [检查回显] 8      Po8(SU)         lacp     FastEthernet0/3(P) FastEthernet0/4(P) FastEthernet0/5(P) FastEthernet0/6(P)
+  ping 192.168.90.2
+  [检查回显] Success rate is 100 percent (5/5)
+
+【SWB】
+  conf t
+  int range f0/3 -5
+  shutdown
+  end
+
+【SWA】
+  ping 192.168.90.2
+  [检查回显] Success rate is 100 percent (5/5)
+
+【SWB】
+  conf t
+  int f0/6
+  shutdown
+  end
+
+【SWA】
+  ping 192.168.90.2
+  [检查回显] Success rate is 0 percent (0/5)

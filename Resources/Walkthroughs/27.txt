@@ -1,0 +1,80 @@
+实验 27　帧中继子接口
+
+SWA 代表运营商网络，B 的两个子接口分别接入两个站点。设置回程路由后互测，再关闭通往 C 的子接口。
+
+从「课程实验」按软件编号载入实验 27，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  ROA S0/0　—　SWA F0/1
+  ROB S0/0　—　SWA F0/3
+  ROC S0/0　—　SWA F0/7
+
+【ROB】
+  enable
+  conf t
+  ip routing
+  int s0/0
+  encap frame-relay
+  no shut
+  int s0/0.30 point-to-point
+  ip address 172.22.30.1 255.255.255.0
+  frame-relay interface-dlci 71
+  exit
+  no shut
+  int s0/0.40 point-to-point
+  ip address 172.22.40.1 255.255.255.0
+  frame-relay interface-dlci 72
+  exit
+  no shut
+  end
+
+【ROA】
+  enable
+  conf t
+  ip routing
+  int s0/0
+  encap frame-relay
+  no shut
+  int s0/0.30 point-to-point
+  ip address 172.22.30.2 255.255.255.0
+  frame-relay interface-dlci 30
+  exit
+  no shut
+  exit
+  ip route 172.22.40.0 255.255.255.0 172.22.30.1
+  end
+  ping 172.22.30.1
+  [检查回显] Success rate is 100 percent (5/5)
+
+【ROC】
+  enable
+  conf t
+  ip routing
+  int s0/0
+  encap frame-relay
+  no shut
+  int s0/0.40 point-to-point
+  ip address 172.22.40.2 255.255.255.0
+  frame-relay interface-dlci 40
+  exit
+  no shut
+  exit
+  ip route 172.22.30.0 255.255.255.0 172.22.40.1
+  end
+  ping 172.22.40.1
+  [检查回显] Success rate is 100 percent (5/5)
+
+【ROA】
+  ping 172.22.40.2
+  [检查回显] Success rate is 100 percent (5/5)
+
+【ROB】
+  conf t
+  int s0/0.40
+  shutdown
+  end
+
+【ROA】
+  ping 172.22.40.2
+  [检查回显] Success rate is 0 percent (0/5)

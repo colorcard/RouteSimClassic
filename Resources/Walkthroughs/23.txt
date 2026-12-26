@@ -1,0 +1,74 @@
+实验 23　OSPF 非广播网络
+
+SWA 在图中代表非广播网络。先观察未声明邻居时的结果，再显式指定对端，检查远端路由。
+
+从「课程实验」按软件编号载入实验 23，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  ROA S0/1　—　SWA F0/3
+  ROB S0/0　—　SWA F0/1
+  ROC S0/0　—　SWA F0/7
+
+【ROA】
+  enable
+  conf t
+  ip routing
+  int loopback0
+  ip address 10.1.0.1 255.255.255.0
+  int s0/1
+  encapsulation frame-relay
+  ip address 172.17.10.1 255.255.255.0
+  no shut
+  exit
+  router ospf 1
+  network 172.17.10.0 0.0.0.255 area 0
+  network 10.1.0.1 0.0.0.0 area 0
+  end
+
+【ROB】
+  enable
+  conf t
+  ip routing
+  int loopback0
+  ip address 10.2.0.1 255.255.255.0
+  int s0/0
+  encapsulation frame-relay
+  ip address 172.17.10.2 255.255.255.0
+  no shut
+  exit
+  router ospf 2
+  network 172.17.10.0 0.0.0.255 area 0
+  network 10.2.0.1 0.0.0.0 area 0
+  end
+
+【ROC】
+  enable
+  conf t
+  ip routing
+  int loopback0
+  ip address 10.3.0.1 255.255.255.0
+  int s0/0
+  encapsulation frame-relay
+  ip address 172.17.10.3 255.255.255.0
+  no shut
+  exit
+  router ospf 3
+  network 172.17.10.0 0.0.0.255 area 0
+  network 10.3.0.1 0.0.0.0 area 0
+  end
+
+【ROA】
+  ping 10.3.0.1
+  [检查回显] Success rate is 0 percent (0/5)
+  conf t
+  router ospf 1
+  neighbor 172.17.10.2
+  neighbor 172.17.10.3
+  end
+  show ip route ospf
+  [检查回显] O   10.3.0.0/24   [110/2]  via  172.17.10.3
+  ping 10.2.0.1
+  [检查回显] Success rate is 100 percent (5/5)
+  ping 10.3.0.1
+  [检查回显] Success rate is 100 percent (5/5)

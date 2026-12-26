@@ -1,0 +1,29 @@
+name: macOS
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test the simulator
+        run: ./build.sh --universal
+      - name: Check both architectures and the ad hoc signature
+        run: |
+          archs=$(xcrun lipo -archs "RouteSim Classic.app/Contents/MacOS/RouteSimClassic")
+          echo "$archs" | grep -w arm64
+          echo "$archs" | grep -w x86_64
+          codesign --verify --deep --strict "RouteSim Classic.app"
+      - name: Test the classic interface and supplementary lessons
+        run: |
+          Tools/test-classic.sh
+          Tools/test-loaded.sh --examples "$RUNNER_TEMP/examples"
+          diff -ur Resources/Walkthroughs "$RUNNER_TEMP/examples"
+      - name: Test cabling and terminal input
+        run: Tools/test-manual.sh
+      - name: Test independent starts and INI round trips
+        run: Tools/test-panel.sh

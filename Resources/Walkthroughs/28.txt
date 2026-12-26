@@ -1,0 +1,72 @@
+实验 28　自治系统间的 BGP
+
+在两个自治系统之间交换主机网段。核对 B 上的 BGP 路由，从 PCA 测试 PCB，再撤销 B 对网段的发布。
+
+从「课程实验」按软件编号载入实验 28，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  PCA　—　ROA F0/0
+  PCB　—　ROB F0/0
+  ROA S0/1　—　ROB S0/0
+
+【PCA】
+  root
+  linux
+  ifconfig eth0 192.168.30.8 netmask 255.255.255.0
+  route add default gw 192.168.30.1
+
+【PCB】
+  root
+  linux
+  ifconfig eth0 192.168.40.8 netmask 255.255.255.0
+  route add default gw 192.168.40.1
+
+【ROA】
+  enable
+  conf t
+  ip routing
+  int f0/0
+  ip address 192.168.30.1 255.255.255.0
+  no shut
+  int s0/1
+  clock rate 64000
+  ip address 172.26.0.1 255.255.255.252
+  no shut
+  exit
+  router bgp 65001
+  network 192.168.30.0
+  neighbor 172.26.0.2 remote-as 65002
+  end
+
+【ROB】
+  enable
+  conf t
+  ip routing
+  int f0/0
+  ip address 192.168.40.1 255.255.255.0
+  no shut
+  int s0/0
+  ip address 172.26.0.2 255.255.255.252
+  no shut
+  exit
+  router bgp 65002
+  network 192.168.40.0
+  neighbor 172.26.0.1 remote-as 65001
+  end
+  show ip route bgp
+  [检查回显] B   192.168.30.0/24   [20/1]  via  172.26.0.1
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms
+
+【ROB】
+  conf t
+  router bgp 65002
+  no network 192.168.40.0
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 0 received, 100% loss, time 2000ms

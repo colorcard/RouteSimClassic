@@ -1,0 +1,60 @@
+实验 13　三层交换与虚接口
+
+分别设置两个 VLAN 的虚接口。先保留二层转发，再启用三层路由，比较两端的 ping 结果。
+
+从「课程实验」按软件编号载入实验 13，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  PCA　—　SWA F0/2
+  PCB　—　SWA F0/6
+
+【PCA】
+  root
+  linux
+  ifconfig eth0 192.168.30.8 netmask 255.255.255.0
+  route add default gw 192.168.30.1
+
+【PCB】
+  root
+  linux
+  ifconfig eth0 192.168.40.8 netmask 255.255.255.0
+  route add default gw 192.168.40.1
+
+【SWA】
+  en
+  vlan database
+  vlan 30
+  vlan 40
+  exit
+  conf t
+  int f0/2
+  switchport access vlan 30
+  int f0/6
+  switchport access vlan 40
+  end
+  conf t
+  int vlan 30
+  ip address 192.168.30.1 255.255.255.0
+  no shut
+  int vlan 40
+  ip address 192.168.40.1 255.255.255.0
+  no shut
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 0 received, 100% loss, time 2000ms
+
+【SWA】
+  conf t
+  ip routing
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms
+
+【PCB】
+  ping 192.168.30.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms

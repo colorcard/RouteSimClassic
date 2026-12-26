@@ -1,0 +1,50 @@
+实验 06　单臂路由与副地址
+
+两台主机共用一条物理上联。比较路由器只有主地址和增加第二个网关地址后，两台主机能否互通。
+
+从「课程实验」按软件编号载入实验 6，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  PCA　—　SWA F0/2
+  PCB　—　SWA F0/7
+  ROA F0/0　—　SWA F0/1
+
+【PCA】
+  root
+  linux
+  ifconfig eth0 192.168.30.8 netmask 255.255.255.0
+  route add default gw 192.168.30.1
+
+【PCB】
+  root
+  linux
+  ifconfig eth0 192.168.40.8 netmask 255.255.255.0
+  route add default gw 192.168.40.1
+
+【ROA】
+  enable
+  conf t
+  ip routing
+  int f0/0
+  ip address 192.168.30.1 255.255.255.0
+  no shut
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 0 received, 100% loss, time 2000ms
+
+【ROA】
+  conf t
+  int f0/0
+  ip address 192.168.40.1 255.255.255.0 secondary
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms
+
+【PCB】
+  ping 192.168.30.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms

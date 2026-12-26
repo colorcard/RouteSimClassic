@@ -1,0 +1,68 @@
+实验 07　单臂路由与 VLAN 子接口
+
+两个接入口分属不同 VLAN。给路由器配置子接口，再启用上联干线，观察跨 VLAN 通信的变化。
+
+从「课程实验」按软件编号载入实验 7，使用初始接线与空配置。
+双击机身切换终端，依次输入缩进的命令。方括号内为操作说明。口令仅供模拟。
+
+接线
+  PCA　—　SWA F0/2
+  PCB　—　SWA F0/7
+  ROA F0/0　—　SWA F0/1
+
+【PCA】
+  root
+  linux
+  ifconfig eth0 192.168.30.8 netmask 255.255.255.0
+  route add default gw 192.168.30.1
+
+【PCB】
+  root
+  linux
+  ifconfig eth0 192.168.40.8 netmask 255.255.255.0
+  route add default gw 192.168.40.1
+
+【SWA】
+  en
+  vlan database
+  vlan 30
+  vlan 40
+  exit
+  conf t
+  int f0/2
+  switchport access vlan 30
+  int f0/7
+  switchport access vlan 40
+  end
+
+【ROA】
+  enable
+  conf t
+  ip routing
+  int f0/0
+  no shut
+  int f0/0.3
+  encapsulation dot1q 30
+  ip address 192.168.30.1 255.255.255.0
+  int f0/0.4
+  encapsulation dot1q 40
+  ip address 192.168.40.1 255.255.255.0
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 0 received, 100% loss, time 2000ms
+
+【SWA】
+  conf t
+  int f0/1
+  switchport mode trunk
+  end
+
+【PCA】
+  ping 192.168.40.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms
+
+【PCB】
+  ping 192.168.30.8
+  [检查回显] 4packets transmitted, 4 received, 0% loss, time 2000ms
